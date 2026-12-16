@@ -1,0 +1,1 @@
+<a href="https://www.glitterfy.com/"><img src="https://img88.glitterfy.com/26350/glitterfy616463381788.gif" alt="Glitter Photos" border=0 /></a><br /><a href="https://www.glitterfy.com/">[Glitterfy.com - *Glitter Photos*]</a>
