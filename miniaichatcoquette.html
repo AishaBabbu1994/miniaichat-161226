@@ -1,0 +1,341 @@
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Mini Chat IA 🎀</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap');
+
+  * { box-sizing: border-box; font-family: 'Quicksand', system-ui, -apple-system, sans-serif; }
+  body {
+    margin: 0 auto; padding: 0;
+    background: linear-gradient(180deg, #fff0f5 0%, #ffe4ec 50%, #fff5f8 100%);
+    color: #5c3a48;
+    height: 100vh; display: flex; flex-direction: column;
+    max-width: 450px;
+    border-left: 2px solid #f9c6d6; border-right: 2px solid #f9c6d6;
+    box-shadow: 0 0 25px rgba(244, 143, 177, 0.25);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Emojis animados flotantes de fondo */
+  .coquette-bg {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+    max-width: 450px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .float-emoji {
+    position: absolute;
+    bottom: -40px;
+    font-size: 20px;
+    opacity: 0.45;
+    animation: floatUp 8s linear infinite;
+    user-select: none;
+  }
+  .float-emoji:nth-child(1) { left: 8%;  animation-duration: 9s;  animation-delay: 0s;  font-size: 22px; }
+  .float-emoji:nth-child(2) { left: 25%; animation-duration: 7s;  animation-delay: 2s;  font-size: 16px; }
+  .float-emoji:nth-child(3) { left: 45%; animation-duration: 10s; animation-delay: 1s;  font-size: 20px; }
+  .float-emoji:nth-child(4) { left: 68%; animation-duration: 8s;  animation-delay: 3s;  font-size: 18px; }
+  .float-emoji:nth-child(5) { left: 85%; animation-duration: 11s; animation-delay: 0.5s; font-size: 22px; }
+  .float-emoji:nth-child(6) { left: 35%; animation-duration: 9.5s; animation-delay: 4s; font-size: 15px; }
+
+  @keyframes floatUp {
+    0%   { transform: translateY(0) rotate(0deg) scale(0.9); opacity: 0; }
+    15%  { opacity: 0.5; }
+    85%  { opacity: 0.4; }
+    100% { transform: translateY(-105vh) rotate(25deg) scale(1.1); opacity: 0; }
+  }
+
+  @keyframes gentleBounce {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50%      { transform: translateY(-3px) rotate(3deg); }
+  }
+
+  @keyframes pulseHeart {
+    0%, 100% { transform: scale(1); }
+    50%      { transform: scale(1.15); }
+  }
+
+  header {
+    background: rgba(255, 240, 246, 0.92);
+    backdrop-filter: blur(8px);
+    padding: 12px 14px;
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 2px dashed #f8b4cb;
+    position: relative;
+    z-index: 2;
+  }
+  header span {
+    font-weight: 700; font-size: 15px; color: #d65d87;
+    display: inline-flex; align-items: center; gap: 5px;
+    letter-spacing: 0.3px;
+  }
+  header span::before {
+    content: "🎀";
+    display: inline-block;
+    animation: gentleBounce 2.2s ease-in-out infinite;
+  }
+  header span::after {
+    content: "✨";
+    display: inline-block;
+    animation: pulseHeart 1.8s ease-in-out infinite;
+    font-size: 13px;
+  }
+  .btn-icon {
+    background: #fff; color: #c4567b; border: 1.5px solid #f7b8cc;
+    padding: 6px 11px; border-radius: 16px; font-size: 12px; font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 2px 6px rgba(244, 143, 177, 0.2);
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .btn-icon:hover { background: #ffe6ef; }
+  .btn-icon:active { transform: scale(0.95); }
+
+  #config-panel {
+    background: rgba(255, 247, 250, 0.96); padding: 14px;
+    border-bottom: 2px dashed #f8b4cb;
+    display: flex; flex-direction: column; gap: 8px;
+    max-height: 75vh; overflow-y: auto;
+    position: relative; z-index: 2;
+    box-shadow: 0 6px 14px rgba(244, 143, 177, 0.15);
+  }
+  #config-panel.oculto { display: none; }
+  label { font-size: 11.5px; font-weight: 700; color: #b85c7e; margin-bottom: -4px; }
+  input, textarea.config-box {
+    width: 100%; padding: 9px 11px; border-radius: 12px;
+    border: 1.5px solid #f5bfd0; background: #fff; color: #5c3a48; font-size: 13px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input:focus, textarea.config-box:focus {
+    border-color: #ec7ea5;
+    box-shadow: 0 0 0 3px rgba(244, 143, 177, 0.25);
+  }
+  textarea.config-box {
+    resize: vertical; min-height: 60px; font-family: inherit;
+  }
+
+  #chat-box {
+    flex: 1; padding: 14px 12px; overflow-y: auto;
+    display: flex; flex-direction: column; gap: 11px;
+    position: relative; z-index: 1;
+  }
+  #chat-box::-webkit-scrollbar { width: 5px; }
+  #chat-box::-webkit-scrollbar-thumb { background: #f5b6cb; border-radius: 10px; }
+
+  .msg {
+    padding: 10px 14px; border-radius: 18px;
+    font-size: 13.5px; line-height: 1.45; max-width: 88%;
+    word-wrap: break-word; white-space: pre-wrap;
+    box-shadow: 0 3px 8px rgba(214, 93, 135, 0.12);
+    animation: popIn 0.25s ease-out;
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: translateY(6px) scale(0.96); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .user {
+    background: linear-gradient(135deg, #f48fb1, #f06292);
+    color: #fff; align-self: flex-end; border-bottom-right-radius: 4px;
+    border: 1px solid #f8bbd0;
+  }
+  .bot {
+    background: rgba(255, 255, 255, 0.92);
+    color: #5c3a48; align-self: flex-start; border-bottom-left-radius: 4px;
+    border: 1.5px solid #f9c8d8;
+  }
+
+  #input-area {
+    background: rgba(255, 240, 246, 0.95);
+    padding: 10px;
+    display: flex; gap: 8px; align-items: center;
+    border-top: 2px dashed #f8b4cb;
+    position: relative; z-index: 2;
+  }
+  #prompt {
+    flex: 1; resize: none; height: 42px; max-height: 100px;
+    padding: 10px 14px; border-radius: 20px; border: 1.5px solid #f5bfd0;
+    background: #fff; color: #5c3a48; font-size: 14px; outline: none;
+  }
+  #prompt:focus {
+    border-color: #ec7ea5;
+    box-shadow: 0 0 0 3px rgba(244, 143, 177, 0.22);
+  }
+  #btn-enviar {
+    background: linear-gradient(135deg, #f48fb1, #e86895);
+    color: #fff; border: 1.5px solid #f8bbd0;
+    height: 42px; padding: 0 16px; border-radius: 20px;
+    font-weight: bold; font-size: 16px; cursor: pointer;
+    box-shadow: 0 3px 10px rgba(232, 104, 149, 0.35);
+    transition: transform 0.15s ease;
+  }
+  #btn-enviar:active { transform: scale(0.94); }
+  #btn-enviar:disabled { opacity: 0.55; }
+</style>
+</head>
+<body>
+
+<div class="coquette-bg" aria-hidden="true">
+  <span class="float-emoji">🎀</span>
+  <span class="float-emoji">🩷</span>
+  <span class="float-emoji">🌸</span>
+  <span class="float-emoji">✨</span>
+  <span class="float-emoji">🩰</span>
+  <span class="float-emoji">🤍</span>
+</div>
+
+<header>
+  <span>Mini Chat IA</span>
+  <div>
+    <button class="btn-icon" onclick="limpiarChat()">Limpiar</button>
+    <button class="btn-icon" onclick="toggleConfig()">⚙ API / Rol</button>
+  </div>
+</header>
+
+<div id="config-panel">
+  <label>API Key:</label>
+  <input type="password" id="api-key" placeholder="Pega tu clave aquí..." oninput="guardarConfig()">
+  
+  <label>Endpoint:</label>
+  <input type="text" id="endpoint" value="https://openrouter.ai" oninput="guardarConfig()">
+  
+  <label>Modelo:</label>
+  <input type="text" id="modelo" value="nvidia/nemotron-3.5-super-vl:free" oninput="guardarConfig()">
+
+  <label>Rol / Personalidad (System Prompt):</label>
+  <textarea id="rol-prompt" class="config-box" placeholder="Ej: Eres un experto directo y amigable..." oninput="guardarConfig()"></textarea>
+  
+  <button class="btn-icon" style="background:linear-gradient(135deg,#f48fb1,#e86895);color:#fff;border-color:#f8bbd0;text-align:center;margin-top:4px;" onclick="toggleConfig()">Listo 🎀</button>
+</div>
+
+<div id="chat-box"></div>
+
+<div id="input-area">
+  <textarea id="prompt" placeholder="Escribe aquí..." onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();enviar();}"></textarea>
+  <button id="btn-enviar" onclick="enviar()">➤</button>
+</div>
+
+<script>
+  const keyEl = document.getElementById('api-key');
+  const endEl = document.getElementById('endpoint');
+  const modEl = document.getElementById('modelo');
+  const rolEl = document.getElementById('rol-prompt');
+  const chatBox = document.getElementById('chat-box');
+  const promptEl = document.getElementById('prompt');
+  const btnEnviar = document.getElementById('btn-enviar');
+  const configPanel = document.getElementById('config-panel');
+
+  let historial = JSON.parse(localStorage.getItem('nebius_hist') || '[]');
+
+  // Recuperar datos guardados previamente
+  keyEl.value = localStorage.getItem('nebius_key') || '';
+  if (localStorage.getItem('nebius_end')) endEl.value = localStorage.getItem('nebius_end');
+  if (localStorage.getItem('nebius_mod')) modEl.value = localStorage.getItem('nebius_mod');
+  rolEl.value = localStorage.getItem('nebius_rol') || 'Eres un asistente útil, directo y claro.';
+  
+  if (keyEl.value) configPanel.classList.add('oculto');
+
+  renderHistorial();
+
+  function toggleConfig() {
+    configPanel.classList.toggle('oculto');
+  }
+
+  function guardarConfig() {
+    localStorage.setItem('nebius_key', keyEl.value.trim());
+    localStorage.setItem('nebius_end', endEl.value.trim());
+    localStorage.setItem('nebius_mod', modEl.value.trim());
+    localStorage.setItem('nebius_rol', rolEl.value);
+  }
+
+  function renderHistorial() {
+    chatBox.innerHTML = '';
+    historial.forEach(m => agregarBurbuja(m.content, m.role === 'user' ? 'user' : 'bot'));
+  }
+
+  function agregarBurbuja(texto, clase) {
+    const div = document.createElement('div');
+    div.className = 'msg ' + clase;
+    div.textContent = texto;
+    chatBox.appendChild(div);
+    chatBox.scrollTop = chatBox.scrollHeight;
+    return div;
+  }
+
+  function limpiarChat() {
+    historial = [];
+    localStorage.removeItem('nebius_hist');
+    chatBox.innerHTML = '';
+  }
+
+  async function enviar() {
+    const texto = promptEl.value.trim();
+    const apiKey = keyEl.value.trim();
+    if (!texto) return;
+    if (!apiKey) {
+      alert('Toca "⚙ API / Rol" arriba y pega tu clave primero.');
+      configPanel.classList.remove('oculto');
+      return;
+    }
+
+    promptEl.value = '';
+    agregarBurbuja(texto, 'user');
+    historial.push({ role: 'user', content: texto });
+
+    const burbujaBot = agregarBurbuja('...', 'bot');
+    btnEnviar.disabled = true;
+
+    // Instrucción estricta de 1 solo párrafo sumada a tu rol personalizado
+    const rolUsuario = rolEl.value.trim();
+    const instruccionSistema = `${rolUsuario}\nREGLA ESTRICTA DE FORMATO: Responde SIEMPRE en un único párrafo continuo y conciso. Prohibido usar saltos de línea, múltiples párrafos, listas o viñetas.`;
+
+    const mensajesEnviar = [
+      { role: 'system', content: instruccionSistema },
+      ...historial.slice(-10)
+    ];
+
+    try {
+      const res = await fetch(endEl.value.trim(), {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': '*/*',
+          'Authorization': `Bearer ${apiKey}`
+        },
+        body: JSON.stringify({
+          model: modEl.value.trim(),
+          messages: mensajesEnviar
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok || data.error) {
+        throw new Error(data.error?.message || data.detail || `Error HTTP ${res.status}`);
+      }
+
+      // Limpieza extra por si el modelo intenta meter saltos de línea
+      let respuesta = data.choices[0].message.content.trim();
+      respuesta = respuesta.replace(/\n+/g, ' ');
+
+      burbujaBot.textContent = respuesta;
+      historial.push({ role: 'assistant', content: respuesta });
+      localStorage.setItem('nebius_hist', JSON.stringify(historial));
+    } catch (err) {
+      burbujaBot.textContent = 'Error: ' + err.message;
+    } finally {
+      btnEnviar.disabled = false;
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+  }
+</script>
+</body>
+</html>
+```
